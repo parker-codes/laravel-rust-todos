@@ -10,6 +10,8 @@ pub struct Todo {
     pub id: Uuid,
     pub user_id: Uuid,
     pub title: String,
+    #[default]
+    pub position: i64,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub completed_at: Option<Timestamp>,
