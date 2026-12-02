@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { goto } from '$app/navigation';
     import { ApiError } from '#lib/api.ts';
     import { login } from '#lib/auth.ts';
 
@@ -18,7 +17,6 @@
 
         try {
             await login({ email, password, remember });
-            await goto('/');
         } catch (error) {
             if (error instanceof ApiError && Object.keys(error.errors).length > 0) {
                 errors = error.errors;

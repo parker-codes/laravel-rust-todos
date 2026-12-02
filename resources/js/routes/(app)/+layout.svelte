@@ -1,17 +1,19 @@
 <script lang="ts">
-    import { goto } from '$app/navigation';
     import { logout } from '#lib/auth.ts';
 
     let { data, children } = $props();
 
     let loggingOut = $state(false);
+    let logoutError = $state('');
 
     async function handleLogout() {
         loggingOut = true;
+        logoutError = '';
 
         try {
             await logout();
-            await goto('/login');
+        } catch (error) {
+            logoutError = error instanceof Error ? error.message : 'Could not log out.';
         } finally {
             loggingOut = false;
         }
@@ -27,6 +29,9 @@
         <a href="/" class="font-semibold">Todos</a>
 
         <div class="flex items-center gap-4 text-sm">
+            {#if logoutError}
+                <span class="text-red-600">{logoutError}</span>
+            {/if}
             <span class="text-stone-500">{data.user.name}</span>
             <button
                 type="button"
