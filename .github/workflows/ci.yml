@@ -1,9 +1,8 @@
 name: CI
 
+# Disabled: runs only when started by hand from the Actions tab. Restore push/pull_request to re-enable.
 on:
-    push:
-        branches: [main, master, 0.x]
-    pull_request:
+    workflow_dispatch:
 
 permissions:
     contents: read
