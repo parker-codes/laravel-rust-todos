@@ -3,8 +3,7 @@ use laravel::model::{create, update};
 use laravel::{now, prelude::*};
 
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Vec<Todo>>> {
-    // TODO: Sort by priority instead
-    let todos = user.todos().order_by(Todo::created_at.desc()).get().await?;
+    let todos = user.ordered_todos().get().await?;
 
     Ok(Json(todos))
 }
@@ -20,10 +19,9 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(new_todo): Valid<NewTodo>,
 ) -> laravel::Result<Json<Todo>> {
-    let todo = create!(user.todos() {
-        title: new_todo.title,
-    })
-    .await?;
+    let last: Option<i64> = user.todos().max(Todo::position).await?;
+    let position = last.map_or(0, |last| last + 1);
+    let todo = create!(user.todos() { position, ..new_todo }).await?;
 
     Ok(Json(todo))
 }

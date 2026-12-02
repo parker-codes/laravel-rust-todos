@@ -1,4 +1,5 @@
 use laravel::auth::{Authenticatable, RememberToken};
+use laravel::db;
 use laravel::hash::PasswordHash;
 use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::str::Uuid;
@@ -22,6 +23,14 @@ pub struct User {
 
     #[has_many]
     pub todos: HasMany<Todo>,
+}
+
+impl User {
+    pub fn ordered_todos(&self) -> db::Builder<Todo> {
+        self.todos()
+            .order_by(Todo::position.asc())
+            .order_by(Todo::created_at.asc())
+    }
 }
 
 #[factory(User)]

@@ -43,6 +43,53 @@ async fn users_can_create_a_todo(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
+async fn todos_are_listed_by_position(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    create!(user.todos() { title: "Later", position: 1 }).await?;
+    create!(user.todos() { title: "Sooner", position: 0 }).await?;
+
+    app.get("/api/todos")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_json_path("0.title", "Sooner")
+        .assert_json_path("1.title", "Later");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn new_todos_are_added_to_the_bottom(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    create!(user.todos() { title: "Existing", position: 4 }).await?;
+
+    app.post("/api/todos")
+        .acting_as(&user)
+        .json(json!({ "title": "Newest" }))
+        .await
+        .assert_ok()
+        .assert_json_path("position", 5);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn positions_are_counted_per_user(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    create!(other.todos() { title: "Theirs", position: 7 }).await?;
+
+    app.post("/api/todos")
+        .acting_as(&user)
+        .json(json!({ "title": "My first" }))
+        .await
+        .assert_ok()
+        .assert_json_path("position", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn guests_cannot_create_a_todo(app: Application) -> laravel::Result<()> {
     app.post("/api/todos")
         .json(json!({ "title": "Buy milk" }))
