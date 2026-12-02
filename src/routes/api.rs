@@ -1,4 +1,4 @@
-use laravel::prelude::*;
+use laravel::{auth::Authenticate, prelude::*};
 use serde_json::json;
 
 use crate::http::handlers::{session, todos, user};
@@ -11,10 +11,12 @@ pub fn routes(route: &mut Router) {
     route.delete("/session", session::destroy);
     route.get("/user", user::show);
 
-    route.prefix("/todos").group(|route| {
-        route.get("/", todos::index);
-        route.post("/", todos::store);
-        route.put("/{todo}", todos::update);
-        route.delete("/{todo}", todos::destroy);
-    });
+    route.middleware(Authenticate).group(|route| {
+        route.prefix("/todos").group(|route| {
+            route.get("/", todos::index);
+            route.post("/", todos::store);
+            route.put("/{todo}", todos::update);
+            route.delete("/{todo}", todos::destroy);
+        });
+    })
 }

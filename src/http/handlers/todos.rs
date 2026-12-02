@@ -1,30 +1,35 @@
-use crate::models::Todo;
+use crate::models::{Todo, TodoPolicy, User};
 use laravel::model::{create, update};
 use laravel::{now, prelude::*};
 
-// TODO: Implement user login and get user.todos
-pub async fn index() -> laravel::Result<Json<Vec<Todo>>> {
+pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<Vec<Todo>>> {
     // TODO: Sort by priority instead
-    let todos = Todo::query().order_by(Todo::created_at.desc()).get().await?;
+    let todos = user.todos().order_by(Todo::created_at.desc()).get().await?;
 
     Ok(Json(todos))
 }
 
 #[laravel::input(fills = Todo)]
-#[validate(anyone)]
+#[validate(authenticated)]
 pub struct NewTodo {
     #[validate(required, max_length(250))]
     title: String,
 }
 
-pub async fn store(Valid(new_todo): Valid<NewTodo>) -> laravel::Result<Json<Todo>> {
-    let todo = create!(Todo { title: new_todo.title }).await?;
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    Valid(new_todo): Valid<NewTodo>,
+) -> laravel::Result<Json<Todo>> {
+    let todo = create!(user.todos() {
+        title: new_todo.title,
+    })
+    .await?;
 
     Ok(Json(todo))
 }
 
 #[laravel::input]
-#[validate(anyone)]
+#[validate(authorize(TodoPolicy::update, route("todo")))]
 pub struct EditTodo {
     #[validate(max_length(250))]
     title: Option<String>,
@@ -44,6 +49,7 @@ pub async fn update(mut todo: Todo, Valid(updates): Valid<EditTodo>) -> laravel:
     Ok(Json(todo))
 }
 
-pub async fn destroy(todo: Todo) -> laravel::Result<()> {
+pub async fn destroy(Authenticated(user): Authenticated<User>, todo: Todo) -> laravel::Result<()> {
+    user.authorize(TodoPolicy::delete, &todo).await?;
     todo.delete().await
 }
