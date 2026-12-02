@@ -7,7 +7,7 @@ pub async fn index() -> laravel::Result<Json<Vec<Todo>>> {
     // TODO: Sort by priority instead
     let todos = Todo::query().order_by(Todo::created_at.desc()).get().await?;
 
-    return Ok(Json(todos));
+    Ok(Json(todos))
 }
 
 #[laravel::input(fills = Todo)]
@@ -34,9 +34,9 @@ pub struct EditTodo {
 pub async fn update(mut todo: Todo, Valid(updates): Valid<EditTodo>) -> laravel::Result<Json<Todo>> {
     let title = updates.title.unwrap_or_else(|| todo.title.clone());
     let completed_at = match updates.completed {
-        Some(true) => todo.completed_at.clone().or_else(|| Some(now().timestamp())),
+        Some(true) => todo.completed_at.or_else(|| Some(now().timestamp())),
         Some(false) => None,
-        None => todo.completed_at.clone(),
+        None => todo.completed_at,
     };
 
     update!(todo { title, completed_at }).await?;

@@ -1,19 +1,21 @@
 # Laravel for Rust Application
 
-This is a full-stack Laravel for Rust application with an Inertia + React + TypeScript + Tailwind frontend.
+This is a full-stack Laravel for Rust application with a SvelteKit (SPA mode) + TypeScript + Tailwind frontend. The Rust app is the single entrypoint: it serves the JSON API under `/api` (in the `web` group, so it has sessions and CSRF) and the built SvelteKit app from `public/` for every other URL.
 
 ## Project Layout
 
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing, and middleware.
 - `src/routes/` — Route definitions (`web.rs`, `api.rs`, `channels.rs`).
 - `src/http/handlers/` — Request handlers organized by resource.
-- `src/http/middleware/` — Application middleware (including `HandleInertiaRequests`).
+- `src/http/middleware/` — Application middleware.
 - `src/models/` — Database models and factories.
 - `src/config/` — Application configuration structs.
 - `src/console/` — Console commands.
 - `src/events/` & `src/listeners/` — Application events and listeners.
 - `database/migrations/` — SQL migrations.
-- `resources/js/pages/` — Inertia React page components.
+- `resources/js/routes/` — SvelteKit routes; shared frontend code lives in `resources/js/lib/` (import it as `#lib/<file>.ts`).
+- `resources/static/` — Files copied as-is into the built app, such as `favicon.ico`.
+- `public/` — Build output from `npm run build`; ignored by Git, never edit it by hand.
 - `tests/` — Feature and direct component tests (`#[laravel::test]`).
 
 ## Commands
@@ -24,7 +26,8 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - Format Rust: `cargo fmt`
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Build frontend assets: `npm run build` (writes the SvelteKit app to `public/`, which the Rust server serves)
+- Frontend dev: `npm run dev` runs the Rust server and the SvelteKit dev server; open the Vite URL, which proxies `/api` to the Rust server
 
 ## Conventions
 
@@ -44,4 +47,3 @@ Load the relevant skill under `.agents/skills/` when working on these areas:
 - `auth-and-authorization` — Session/request authentication, auth pages, `#[policy]` structs, and permission checks.
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-rust-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
