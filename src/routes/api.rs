@@ -1,4 +1,3 @@
-use laravel::auth::Authenticate;
 use laravel::prelude::*;
 use serde_json::json;
 
@@ -8,11 +7,9 @@ pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
 
     route.post("/session", session::store);
+    // Open to guests so a tab whose session already expired can still log out cleanly.
+    route.delete("/session", session::destroy);
     route.get("/user", user::show);
-
-    route.middleware(Authenticate).group(|route| {
-        route.delete("/session", session::destroy);
-    });
 
     route.prefix("/todos").group(|route| {
         route.get("/", todos::index);

@@ -1,4 +1,5 @@
 use laravel::config::Section;
+use laravel::config::app::Environment;
 use laravel::db::seeder;
 use laravel::model::create;
 
@@ -15,6 +16,16 @@ pub struct SeedUser {
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
+    // These users share a guessable password, so they must never reach a shared environment.
+    let env = &laravel::config().app.env;
+    if !matches!(env, Environment::Local | Environment::Testing) {
+        tracing::warn!(
+            env = env.as_str(),
+            "skipping the database seeder outside local and testing"
+        );
+        return Ok(());
+    }
+
     let owner = laravel::config().section::<SeedUser>().clone();
 
     if let Some(email) = &owner.email {

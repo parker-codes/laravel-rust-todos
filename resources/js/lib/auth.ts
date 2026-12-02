@@ -17,6 +17,7 @@ export interface Credentials {
     remember: boolean;
 }
 
+// Invalidating this reruns the guards, which redirect after login and logout, so callers don't navigate.
 export const USER_DEPENDENCY = 'app:user';
 
 export function currentUser(fetch: typeof globalThis.fetch): Promise<User | null> {
@@ -28,7 +29,11 @@ export async function login(credentials: Credentials): Promise<void> {
     await invalidate(USER_DEPENDENCY);
 }
 
+// Reloading the user even when the request fails lets an expired session fall through to /login.
 export async function logout(): Promise<void> {
-    await api('/session', { method: 'DELETE' });
-    await invalidate(USER_DEPENDENCY);
+    try {
+        await api('/session', { method: 'DELETE' });
+    } finally {
+        await invalidate(USER_DEPENDENCY);
+    }
 }

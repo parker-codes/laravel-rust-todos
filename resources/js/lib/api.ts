@@ -33,11 +33,14 @@ export async function api<T>(
         body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-    const text = await response.text();
-    const data = text ? JSON.parse(text) : undefined;
+    // Proxies and the server's HTML error pages don't send JSON, so only parse what says it is.
+    const isJson = response.headers.get('content-type')?.includes('application/json') ?? false;
+    const data = isJson ? await response.json() : undefined;
 
     if (!response.ok) {
-        throw new ApiError(response.status, data?.message ?? response.statusText, data?.errors);
+        const message = data?.message || response.statusText || `Request failed with status ${response.status}.`;
+
+        throw new ApiError(response.status, message, data?.errors);
     }
 
     return data as T;

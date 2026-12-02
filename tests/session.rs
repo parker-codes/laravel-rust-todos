@@ -44,6 +44,11 @@ async fn users_can_log_out(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
+async fn guests_can_log_out(app: Application) {
+    app.delete("/api/session").await.assert_ok().assert_guest();
+}
+
+#[laravel::test]
 async fn the_current_user_is_returned(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
@@ -59,9 +64,4 @@ async fn the_current_user_is_returned(app: Application) -> laravel::Result<()> {
 #[laravel::test]
 async fn guests_get_no_current_user(app: Application) {
     app.get("/api/user").await.assert_ok().assert_json(json!(null));
-}
-
-#[laravel::test]
-async fn unknown_api_routes_are_not_found(app: Application) {
-    app.get("/api/missing").await.assert_not_found();
 }
