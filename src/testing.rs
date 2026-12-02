@@ -15,6 +15,9 @@ pub fn configure() -> ApplicationBuilder {
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
+            ("DB_CONNECTION", "sqlite"),
+            // Its own file, so tests never copy or touch the development database.
+            ("DATABASE_URL", "sqlite://storage/app/testing.sqlite?mode=rwc"),
             ("FEATURE_STORE", "memory"),
             ("MAIL_MAILER", "log"),
             ("OTEL_SDK_DISABLED", "true"),
